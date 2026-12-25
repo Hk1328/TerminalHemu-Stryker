@@ -59,7 +59,7 @@
         </intent>
     </queries>
 
-    <application
+    <application android:memtagMode="off"
         android:name=".StrykerApp"
         android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/appicon"

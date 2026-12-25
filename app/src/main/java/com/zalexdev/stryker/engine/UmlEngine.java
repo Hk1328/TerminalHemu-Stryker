@@ -688,7 +688,7 @@ public final class UmlEngine implements GuestEngine {
         cmd.add("--");
 
         cmd.add(kernel().getAbsolutePath());
-        cmd.add("mem=" + Math.max(memoryMb, 512) + "M");
+        cmd.add("mem=1024M");
         cmd.add("panic=-1");
         cmd.add("con=null");
         cmd.add("con0=fd:0,fd:1");
