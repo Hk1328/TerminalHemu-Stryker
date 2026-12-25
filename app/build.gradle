@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId "com.zalexdev.stryker"
         minSdk 24
-        targetSdk 37
+        targetSdk 34
         versionCode 651
         versionName "6.5.1"
 

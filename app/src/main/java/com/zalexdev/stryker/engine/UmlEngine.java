@@ -693,7 +693,7 @@ public final class UmlEngine implements GuestEngine {
         cmd.add("con=null");
         cmd.add("con0=fd:0,fd:1");
         cmd.add("stub_exe=" + stub().getAbsolutePath());
-        cmd.add("seccomp=" + (seccomp ? "auto" : "off"));
+        cmd.add("seccomp=" + ("off"));
         if (cpus > 0) cmd.add("ncpus=" + cpus);
         cmd.add("ubd0=" + rootfs().getAbsolutePath());
         cmd.add("root=/dev/ubda");
