@@ -18,8 +18,7 @@ public final class Engines {
             lastReported = type;
             StrykerLog.i("Engines", "active engine: " + type);
         }
-        if (type == EngineType.UML) return uml(context);
-        return RootlessEngine.get(context);
+        return uml(context);
     }
 
     public static GuestEngine active(Core core) {
@@ -38,15 +37,11 @@ public final class Engines {
     public static GuestEngine running(Context context) {
         UmlEngine u = umlInstance;
         if (u != null && u.isRunning()) return u;
-        RootlessEngine q = RootlessEngine.get(context);
-        if (q.isRunning()) return q;
         return null;
     }
 
     public static void stopAll(Context context) {
         UmlEngine u = umlInstance;
         if (u != null && u.isRunning()) u.stop();
-        RootlessEngine q = RootlessEngine.get(context);
-        if (q.isRunning()) q.stop();
     }
 }

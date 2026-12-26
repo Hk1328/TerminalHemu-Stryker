@@ -35,7 +35,7 @@ public final class WifiEngine {
     public static EngineType configured(Core core) {
         if (core == null) return null;
         String v = core.getString(PREF);
-        if (EngineType.ROOTLESS.name().equals(v)) return EngineType.ROOTLESS;
+        if (EngineType.ROOTLESS.name().equals(v)) return EngineType.UML;
         if (EngineType.UML.name().equals(v)) return EngineType.UML;
         return null;
     }
@@ -103,7 +103,7 @@ public final class WifiEngine {
         EngineType t = selected(new Core(context));
         if (t == null) return null;
         GuestEngine engine = Engines.active(context, t);
-        if (!engine.isRunning()) RootlessService.start(context);
+        if (!engine.isRunning()) UmlService.start(context);
         return engine;
     }
 }

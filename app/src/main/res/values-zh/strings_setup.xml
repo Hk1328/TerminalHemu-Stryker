@@ -16,8 +16,6 @@
     <string name="setup_gate_title">引擎未能启动</string>
     <string name="setup_install_all_failed_body">Stryker 需要一个引擎才能执行命令。您可以继续，或查看日志。</string>
     <string name="setup_install_all_failed_title">没有引擎启动成功</string>
-    <string name="setup_install_fallback">%1$s 在此不可用。正在尝试 %2$s。</string>
-    <string name="setup_install_fallback_title">正在切换引擎</string>
     <string name="setup_install_manual">仍然继续</string>
     <string name="setup_install_offline_title">无网络连接</string>
     <string name="setup_install_offline_body">引擎需从 GitHub 下载。请连接网络后重试。</string>
@@ -27,7 +25,6 @@
     <string name="setup_update_body">此版本启动的是另一套 Linux 系统。现在会移除旧系统并安装新的；您的设置会保留。</string>
     <string name="setup_update_freed">已移除旧镜像 — 释放了 %1$s</string>
     <string name="setup_verdict_none">无受支持的引擎</string>
-    <string name="setup_verdict_qemu">虚拟机</string>
     <string name="setup_verdict_root">Root 引擎</string>
     <string name="setup_verdict_uml">UML-ARM64</string>
 </resources>

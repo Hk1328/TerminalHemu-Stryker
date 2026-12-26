@@ -124,7 +124,7 @@ public class SlideCapabilities extends Fragment implements IntroPage {
         switch (recommended) {
             case CHROOT: return R.string.setup_verdict_root;
             case UML:    return R.string.setup_verdict_uml;
-            default:     return R.string.setup_verdict_qemu;
+            default:     return R.string.setup_verdict_none;
         }
     }
 

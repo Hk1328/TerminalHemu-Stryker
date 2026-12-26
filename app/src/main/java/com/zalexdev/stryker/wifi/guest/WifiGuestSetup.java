@@ -7,8 +7,8 @@ import com.zalexdev.stryker.R;
 import com.zalexdev.stryker.engine.EngineType;
 import com.zalexdev.stryker.engine.Engines;
 import com.zalexdev.stryker.engine.GuestEngine;
-import com.zalexdev.stryker.engine.QemuInstaller;
-import com.zalexdev.stryker.engine.RootlessService;
+import com.zalexdev.stryker.engine.UmlInstaller;
+import com.zalexdev.stryker.engine.UmlService;
 import com.zalexdev.stryker.engine.UmlProbe;
 import com.zalexdev.stryker.engine.VmSpecs;
 import com.zalexdev.stryker.engine.WifiDriverProbe;
@@ -85,7 +85,7 @@ public final class WifiGuestSetup {
         if (cancelled()) return;
 
         step(Step.DEVICE, s(R.string.wg_checking));
-        if (!EngineType.rootlessSupported(app)) {
+        if (!EngineType.umlSupported(app)) {
             fail(Step.DEVICE, s(R.string.wg_not_arm64), s(R.string.wg_not_arm64_body), false);
             return;
         }
@@ -110,7 +110,11 @@ public final class WifiGuestSetup {
             step(Step.ENGINE, s(R.string.wg_probing));
             UmlProbe.Result probe = UmlProbe.run(app);
             for (String note : probe.notes) log("  " + note);
-            engineType = probe.ruledOut() ? EngineType.ROOTLESS : EngineType.UML;
+            if (probe.ruledOut()) {
+                fail(Step.ENGINE, s(R.string.wg_boot_failed), probe.detail, true);
+                return;
+            }
+            engineType = EngineType.UML;
             log("kernel probe: " + probe.verdict + " — " + probe.detail);
             ok(Step.ENGINE, displayName(engineType));
         }
@@ -121,13 +125,13 @@ public final class WifiGuestSetup {
 
         step(Step.FILES, s(engine.isInstalled() ? R.string.wg_checking : R.string.wg_downloading));
         if (!engine.isInstalled()) {
-            QemuInstaller.Outcome outcome = QemuInstaller.install(app, installProgress(), engineType);
-            if (outcome == QemuInstaller.Outcome.OFFLINE) {
+            UmlInstaller.Outcome outcome = UmlInstaller.install(app, installProgress());
+            if (outcome == UmlInstaller.Outcome.OFFLINE) {
                 WifiEngine.disarm(core);
                 fail(Step.FILES, s(R.string.wg_offline), s(R.string.wg_offline_body), true);
                 return;
             }
-            if (outcome != QemuInstaller.Outcome.OK) {
+            if (outcome != UmlInstaller.Outcome.OK) {
                 WifiEngine.disarm(core);
                 fail(Step.FILES, s(R.string.wg_install_failed), s(R.string.wg_check_log), true);
                 return;
@@ -149,7 +153,7 @@ public final class WifiGuestSetup {
             return;
         }
         ok(Step.BOOT, s(R.string.wg_boot_ok, displayName(engineType)));
-        RootlessService.start(app);
+        UmlService.start(app);
         if (cancelled()) return;
 
         step(Step.PASSTHROUGH, s(R.string.wg_usb_asking));
@@ -184,7 +188,6 @@ public final class WifiGuestSetup {
     private EngineType alreadyInstalled() {
         try {
             if (Engines.active(app, EngineType.UML).isInstalled()) return EngineType.UML;
-            if (Engines.active(app, EngineType.ROOTLESS).isInstalled()) return EngineType.ROOTLESS;
         } catch (Throwable ignored) {
         }
         return null;
@@ -260,9 +263,9 @@ public final class WifiGuestSetup {
         }
     }
 
-    private QemuInstaller.Progress installProgress() {
-        return new QemuInstaller.Progress() {
-            @Override public void onStage(QemuInstaller.Stage stage) {
+    private UmlInstaller.Progress installProgress() {
+        return new UmlInstaller.Progress() {
+            @Override public void onStage(UmlInstaller.Stage stage) {
                 step(Step.FILES, stage.title);
             }
             @Override public void onBytes(String label, long done) {
@@ -281,9 +284,7 @@ public final class WifiGuestSetup {
     }
 
     private String displayName(EngineType t) {
-        return app.getString(t == EngineType.UML
-                ? com.zalexdev.stryker.R.string.engine_uml_name
-                : com.zalexdev.stryker.R.string.engine_vm_name);
+        return app.getString(com.zalexdev.stryker.R.string.engine_uml_name);
     }
 
     private static String join(List<String> parts) {

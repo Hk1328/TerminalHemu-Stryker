@@ -80,7 +80,7 @@ public final class BootDiagnosis {
         if (passtSyscall != null && !madvRemove) {
             return "networking did not start: this phone's app sandbox killed passt, the forwarder"
                     + " behind the guest's SSH port, on " + passtSyscall + ". Nothing can reach the"
-                    + " guest without it, so this engine cannot work here — use the QEMU engine.";
+                    + " guest without it, so UML cannot work on this Android build.";
         }
         if (passt != null) {
             return "networking did not start: " + passt;

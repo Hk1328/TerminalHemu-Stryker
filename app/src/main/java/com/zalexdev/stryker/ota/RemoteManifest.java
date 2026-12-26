@@ -49,39 +49,10 @@ public final class RemoteManifest {
     }
 
     public static final class RootlessAssets {
-        public final Asset qemu;
-        public final Asset kernel;
-        public final Asset initrd;
-        public final Asset libslirp;
         public final Asset rootfs;
-        public final Asset umlKernel;
-        public final Asset umlStub;
 
-        RootlessAssets(Asset qemu, Asset kernel, Asset initrd, Asset libslirp, Asset rootfs) {
-            this(qemu, kernel, initrd, libslirp, rootfs, null, null);
-        }
-
-        RootlessAssets(Asset qemu, Asset kernel, Asset initrd, Asset libslirp, Asset rootfs,
-                       Asset umlKernel, Asset umlStub) {
-            this.qemu = qemu;
-            this.kernel = kernel;
-            this.initrd = initrd;
-            this.libslirp = libslirp;
+        RootlessAssets(Asset rootfs) {
             this.rootfs = rootfs;
-            this.umlKernel = umlKernel;
-            this.umlStub = umlStub;
-        }
-
-        public boolean isComplete() {
-            return qemu != null && qemu.isUsable()
-                    && kernel != null && kernel.isUsable()
-                    && initrd != null && initrd.isUsable()
-                    && libslirp != null && libslirp.isUsable()
-                    && rootfs != null && rootfs.isUsable();
-        }
-
-        public boolean isCompleteForUml() {
-            return rootfs != null && rootfs.isUsable();
         }
     }
 
@@ -133,13 +104,7 @@ public final class RemoteManifest {
             manifest.rootlessVersion = rootless.optString("version", "");
             manifest.kernelRelease = rootless.optString("kernel_release", "");
             manifest.rootless = new RootlessAssets(
-                    asset(rootless.optJSONObject("qemu")),
-                    asset(rootless.optJSONObject("kernel")),
-                    asset(rootless.optJSONObject("initrd")),
-                    asset(rootless.optJSONObject("libslirp")),
-                    asset(rootless.optJSONObject("rootfs")),
-                    asset(rootless.optJSONObject("uml_kernel")),
-                    asset(rootless.optJSONObject("uml_stub")));
+                    asset(rootless.optJSONObject("rootfs")));
         }
 
         JSONObject app = root.optJSONObject("app");

@@ -58,7 +58,7 @@ public final class DeviceCapabilities {
         STORAGE(R.string.caps_check_storage),
         NETWORK(R.string.caps_check_network),
         UML(R.string.caps_check_uml),
-        QEMU(R.string.caps_check_vm);
+        ;
 
         public final int labelRes;
 
@@ -125,7 +125,6 @@ public final class DeviceCapabilities {
         if (rootGranted) {
             String why = "not needed · root is available";
             skip(listener, findings, Check.UML, why);
-            skip(listener, findings, Check.QEMU, why);
             List<EngineType> plan = new ArrayList<>();
             plan.add(EngineType.CHROOT);
             return new Report(plan, findings, true,
@@ -138,8 +137,6 @@ public final class DeviceCapabilities {
             umlProbe[0] = UmlProbe.run(app);
             return readUml(umlProbe[0]);
         });
-        step(listener, findings, Check.QEMU, () -> probeQemu(arm64, storage.outcome));
-
         List<EngineType> plan = planFor(arm64, uml.outcome, storage.outcome);
         return new Report(plan, findings, false,
                 summarise(app, plan, false, memory, storage, network),
@@ -149,8 +146,7 @@ public final class DeviceCapabilities {
     private static List<EngineType> planFor(boolean arm64, Outcome uml, Outcome storage) {
         List<EngineType> plan = new ArrayList<>();
         if (!arm64) return plan;
-        if (uml != Outcome.FAIL) plan.add(EngineType.UML);
-        if (storage != Outcome.FAIL) plan.add(EngineType.ROOTLESS);
+        if (uml != Outcome.FAIL && storage != Outcome.FAIL) plan.add(EngineType.UML);
         return plan;
     }
 
@@ -284,7 +280,7 @@ public final class DeviceCapabilities {
     }
 
     private static Finding probeNetwork(Context app) {
-        if (QemuInstaller.assetsPresent(app)) {
+        if (UmlInstaller.assetsPresent(app)) {
             return new Finding(Check.NETWORK, Outcome.OK, "not needed · bundled in the app");
         }
         try {
@@ -343,16 +339,6 @@ public final class DeviceCapabilities {
                 return new Finding(Check.UML, Outcome.WARN,
                         probe.detail + " · confirmed at install");
         }
-    }
-
-    private static Finding probeQemu(boolean arm64, Outcome storage) {
-        if (!arm64) {
-            return new Finding(Check.QEMU, Outcome.FAIL, "needs 64-bit ARM");
-        }
-        if (storage == Outcome.FAIL) {
-            return new Finding(Check.QEMU, Outcome.FAIL, "not enough free storage");
-        }
-        return new Finding(Check.QEMU, Outcome.OK, "available · downloads on demand");
     }
 
     private interface Probe {

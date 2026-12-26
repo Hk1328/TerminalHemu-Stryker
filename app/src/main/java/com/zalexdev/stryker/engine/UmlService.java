@@ -15,13 +15,13 @@ import androidx.core.app.NotificationCompat;
 
 import com.zalexdev.stryker.R;
 
-public class RootlessService extends Service {
+public class UmlService extends Service {
 
-    private static final String CHANNEL_ID = "stryker_rootless";
+    private static final String CHANNEL_ID = "stryker_uml";
     private static final int NOTIF_ID = 71;
 
     public static void start(Context context) {
-        Intent i = new Intent(context, RootlessService.class);
+        Intent i = new Intent(context, UmlService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.startForegroundService(i);
         } else {
@@ -30,7 +30,7 @@ public class RootlessService extends Service {
     }
 
     public static void stop(Context context) {
-        context.stopService(new Intent(context, RootlessService.class));
+        context.stopService(new Intent(context, UmlService.class));
     }
 
     @Override
@@ -38,13 +38,13 @@ public class RootlessService extends Service {
         super.onCreate();
         createChannel();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(NOTIF_ID, buildNotification("Booting Linux VM…"),
+            startForeground(NOTIF_ID, buildNotification("Booting User Mode Linux…"),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIF_ID, buildNotification("Booting Linux VM…"),
+            startForeground(NOTIF_ID, buildNotification("Booting User Mode Linux…"),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         } else {
-            startForeground(NOTIF_ID, buildNotification("Booting Linux VM…"));
+            startForeground(NOTIF_ID, buildNotification("Booting User Mode Linux…"));
         }
     }
 
@@ -53,7 +53,7 @@ public class RootlessService extends Service {
         try {
             com.zalexdev.stryker.logger.LogStore.from(getApplicationContext());
         } catch (Throwable ignored) {}
-        updateNotification("VM stopped: 6h foreground limit reached, reopen Stryker to resume");
+        updateNotification("UML stopped: 6h foreground limit reached, reopen Stryker to resume");
         stopSelf();
     }
 
@@ -63,18 +63,19 @@ public class RootlessService extends Service {
         try { UsbWatcher.start(getApplicationContext()); } catch (Throwable ignored) {}
         new Thread(() -> {
             boolean ok = Engines.active(WifiEngine.bindForBoot(new com.zalexdev.stryker.utils.Core(this)))
-                    .startBlocking(new RootlessEngine.BootListener() {
+                    .startBlocking(new GuestEngine.BootListener() {
                 @Override public void onBootLine(String line) {}
                 @Override public void onBooted() {
-                    updateNotification("Linux VM ready");
+                    updateNotification("User Mode Linux ready");
                     try { UsbWatcher.sweepNow(getApplicationContext()); } catch (Throwable ignored) {}
                 }
-                @Override public void onFailed(String reason) { updateNotification("VM failed: " + reason); }
+                @Override public void onFailed(String reason) { updateNotification("UML failed: " + reason); }
             });
             if (!ok) {
-                updateNotification("VM not ready — will retry on demand");
+                updateNotification("UML not ready — will retry on demand");
             } else {
-                try { RootlessEngine.get(this).ensureGuestCore(); } catch (Exception ignored) {}
+                try { GuestCore.ensure(new com.zalexdev.stryker.utils.Core(this)); }
+                catch (Exception ignored) {}
             }
         }).start();
         return START_STICKY;
@@ -91,7 +92,7 @@ public class RootlessService extends Service {
         if (engine != null) {
             new Thread(() -> {
                 try { engine.stop(); } catch (Throwable ignored) {}
-            }, "stryker-vm-service-stop").start();
+            }, "stryker-uml-service-stop").start();
         }
         super.onDestroy();
     }
@@ -104,7 +105,7 @@ public class RootlessService extends Service {
 
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Rootless engine",
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "User Mode Linux",
                     NotificationManager.IMPORTANCE_LOW);
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(ch);
@@ -113,7 +114,7 @@ public class RootlessService extends Service {
 
     private Notification buildNotification(String text) {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Stryker rootless engine")
+                .setContentTitle("Stryker User Mode Linux")
                 .setContentText(text)
                 .setSmallIcon(R.drawable.bolt)
                 .setOngoing(true)

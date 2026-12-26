@@ -35,8 +35,7 @@ import com.zalexdev.stryker.arsenal.ArsenalFragment;
 import com.zalexdev.stryker.engine.EngineStatus;
 import com.zalexdev.stryker.engine.Engines;
 import com.zalexdev.stryker.engine.GuestEngine;
-import com.zalexdev.stryker.engine.RootlessEngine;
-import com.zalexdev.stryker.engine.RootlessService;
+import com.zalexdev.stryker.engine.UmlService;
 import com.zalexdev.stryker.engine.VmBootStage;
 import com.zalexdev.stryker.engine.VmStatsCollector;
 import com.zalexdev.stryker.utils.Core;
@@ -277,12 +276,12 @@ public class Dashboard extends Fragment {
         section(view, R.id.vm_logs_header, vmLogsExpand, vmLogsChevron, this::refreshVmLog);
 
         view.findViewById(R.id.vm_btn_start).setOnClickListener(v -> {
-            RootlessService.start(context);
+            UmlService.start(context);
             if (vmCollector != null) vmCollector.start();
             refreshVmStatus();
         });
         view.findViewById(R.id.vm_btn_stop).setOnClickListener(v -> {
-            RootlessService.stop(context);
+            UmlService.stop(context);
             if (vmRing != null) {
                 vmRing.setProgress(-1f);
                 vmRing.setState(VmRingView.STATE_STOPPED);
@@ -699,15 +698,10 @@ public class Dashboard extends Fragment {
         }
 
         int cpus = com.zalexdev.stryker.engine.VmSpecs.effectiveCpus(context, core);
-        int ram = com.zalexdev.stryker.engine.VmSpecs.effectiveRamMb(context, core);
+        int ram = com.zalexdev.stryker.engine.UmlEngine.MEMORY_MB;
         String disk = com.zalexdev.stryker.engine.VmSpecs.humanBytes(
                 com.zalexdev.stryker.engine.VmSpecs.diskAllocatedBytes(context));
-        boolean uml = vmEngine != null && vmEngine.type() == com.zalexdev.stryker.engine.EngineType.UML;
-        String how = uml
-                ? "native"
-                : (com.zalexdev.stryker.engine.VmSpecs.kvmAvailable() ? "KVM" : "TCG");
-        vmSpecs.setText(cpus + (uml ? " CPU · " : " vCPU · ") + ram + " MB · " + disk
-                + " disk · " + how);
+        vmSpecs.setText(cpus + " CPU · " + ram + " MB · " + disk + " disk · UML");
     }
 
     private void refreshVmLog() {

@@ -21,7 +21,7 @@ public final class VmStats {
         public long totalRamBytes;
     }
 
-    private static final String[] GUEST_BINARIES = {"libqemu.so", "libuml.so"};
+    private static final String[] GUEST_BINARIES = {"libuml.so"};
     private static final long PID_RESCAN_MS = 2500L;
     private static final double MIN_DELTA_SEC = 0.15d;
 
@@ -147,7 +147,7 @@ public final class VmStats {
         for (String binary : GUEST_BINARIES) {
             if (name.equals(binary)) return true;
         }
-        return name.startsWith("qemu-system");
+        return false;
     }
 
     private static String argv0(int candidate) {

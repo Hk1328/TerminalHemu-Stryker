@@ -441,7 +441,7 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, AppIntroActivity.class));
             return;
         }
-        com.zalexdev.stryker.engine.RootlessService.start(this);
+        com.zalexdev.stryker.engine.UmlService.start(this);
         landOn(new Dashboard());
         schedulePromo();
         checkForUsb();
@@ -486,28 +486,14 @@ public class MainActivity extends AppCompatActivity {
         if (isFinishing() || isDestroyed()) return;
         com.zalexdev.stryker.engine.EngineType failed = dead.type();
         com.zalexdev.stryker.engine.EngineType next =
-                failed == com.zalexdev.stryker.engine.EngineType.UML
-                        ? com.zalexdev.stryker.engine.EngineType.ROOTLESS
-                        : com.zalexdev.stryker.engine.EngineType.UML;
-        boolean haveAlternative =
-                com.zalexdev.stryker.engine.EngineType.rootlessSupported(this)
-                        && failed != com.zalexdev.stryker.engine.EngineType.CHROOT;
-
         androidx.appcompat.app.AlertDialog.Builder b =
                 new androidx.appcompat.app.AlertDialog.Builder(this)
                         .setCancelable(false)
                         .setTitle(R.string.setup_gate_title);
 
-        if (haveAlternative) {
-            String nextName = com.zalexdev.stryker.engine.Engines.active(this, next).displayName();
-            b.setMessage(getString(R.string.setup_gate_body, dead.displayName(), nextName))
-                    .setPositiveButton(R.string.setup_gate_action,
-                            (d, w) -> reinstallOn(next));
-        } else {
-            b.setMessage(R.string.setup_gate_dead_body)
-                    .setPositiveButton(R.string.setup_gate_retry, (d, w) -> reinstallOn(failed))
-                    .setNegativeButton(R.string.setup_gate_quit, (d, w) -> finishAffinity());
-        }
+        b.setMessage(R.string.setup_gate_dead_body)
+                .setPositiveButton(R.string.setup_gate_retry, (d, w) -> reinstallOn(failed))
+                .setNegativeButton(R.string.setup_gate_quit, (d, w) -> finishAffinity());
         b.show();
     }
 

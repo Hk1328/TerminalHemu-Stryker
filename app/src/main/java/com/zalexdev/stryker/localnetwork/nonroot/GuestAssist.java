@@ -1,6 +1,5 @@
 package com.zalexdev.stryker.localnetwork.nonroot;
 
-import com.zalexdev.stryker.engine.RootlessEngine;
 import com.zalexdev.stryker.logger.Logger;
 import com.zalexdev.stryker.utils.Core;
 
