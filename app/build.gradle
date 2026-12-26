@@ -71,8 +71,6 @@ android {
         jniLibs.useLegacyPackaging = true
 
         jniLibs.keepDebugSymbols += [
-                "**/libqemu.so",
-                "**/libslirp.so",
                 "**/libuml.so",
                 "**/libstub.so",
                 "**/libumnet.so",
@@ -83,7 +81,7 @@ android {
     }
 
     aaptOptions {
-        noCompress "tar.gz", "gz", "imgz", "db", "sqlite", "img", "so", "qemu-system-aarch64", "Image"
+        noCompress "tar.gz", "gz", "imgz", "db", "sqlite", "img", "so", "Image"
     }
 
     lint {

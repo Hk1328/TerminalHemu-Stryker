@@ -136,11 +136,9 @@ public class SettingsHomeFragment extends Fragment {
         debug.setOnClickListener(v -> openSub(new LoggerFragment(), "logs"));
 
         LinearLayout engineSection = view.findViewById(R.id.engine_section);
-        LinearLayout vmSettingsRow = view.findViewById(R.id.vm_settings_row);
         boolean wifiGuest = com.zalexdev.stryker.engine.WifiEngine.armed(core);
-        if (core.isRootless() || wifiGuest) {
+        if (wifiGuest) {
             engineSection.setVisibility(View.VISIBLE);
-            vmSettingsRow.setOnClickListener(v -> openSub(new VmSettingsFragment(), "vm"));
         } else {
             engineSection.setVisibility(View.GONE);
         }
@@ -167,8 +165,7 @@ public class SettingsHomeFragment extends Fragment {
         card.setVisibility(View.VISIBLE);
         com.zalexdev.stryker.engine.EngineType type =
                 com.zalexdev.stryker.engine.WifiEngine.configured(core);
-        String name = getString(type == com.zalexdev.stryker.engine.EngineType.UML
-                ? R.string.engine_uml_name : R.string.engine_vm_name);
+        String name = getString(R.string.engine_uml_name);
         state.setText(getString(R.string.wifi_guest_settings_on, name));
         row.setOnClickListener(v -> confirmWifiEngineOff());
     }
@@ -180,7 +177,7 @@ public class SettingsHomeFragment extends Fragment {
                 .setMessage(R.string.wifi_guest_turn_off_body)
                 .setPositiveButton(R.string.wifi_guest_turn_off, (d, w) -> {
                     com.zalexdev.stryker.engine.WifiEngine.disarm(core);
-                    com.zalexdev.stryker.engine.RootlessService.stop(requireContext());
+                    com.zalexdev.stryker.engine.UmlService.stop(requireContext());
                     View root = getView();
                     if (root != null) bindWifiEngineRow(root, false);
                 })

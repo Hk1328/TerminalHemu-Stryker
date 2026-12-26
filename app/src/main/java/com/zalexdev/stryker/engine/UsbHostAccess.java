@@ -27,6 +27,7 @@ final class UsbHostAccess {
     private static final String TAG = "UsbHostAccess";
 
     private static final String ACTION_PERMISSION = "com.zalexdev.stryker.USB_PERMISSION";
+    private static final Object PERMISSION_LOCK = new Object();
 
     private final Context app;
     private final UsbManager manager;
@@ -103,7 +104,7 @@ final class UsbHostAccess {
 
     boolean requestPermissionBlocking(UsbDevice device, long waitMs) {
         if (manager == null || device == null) return false;
-        synchronized (UsbPassthroughManager.PERMISSION_LOCK) {
+        synchronized (PERMISSION_LOCK) {
             return askLocked(device, waitMs);
         }
     }

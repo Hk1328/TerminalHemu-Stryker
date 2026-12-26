@@ -3,7 +3,8 @@ package com.zalexdev.stryker.engine;
 import android.content.Context;
 import android.content.res.AssetManager;
 
-import com.zalexdev.stryker.ota.QemuDownloader;
+import com.zalexdev.stryker.ota.UmlDownloader;
+import com.zalexdev.stryker.ota.RemoteManifest;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -13,9 +14,9 @@ import java.io.OutputStream;
 import java.util.zip.GZIPInputStream;
 import com.stryker.terminal.bridge.StrykerLog;
 
-public final class QemuInstaller {
+public final class UmlInstaller {
 
-    private static final String TAG = "QemuInstaller";
+    private static final String TAG = "UmlInstaller";
     private static final String ASSET_DIR = "rootless";
 
     public interface Progress {
@@ -26,9 +27,6 @@ public final class QemuInstaller {
 
     public enum Stage {
         PREPARING("Preparing"),
-        EXTRACTING_QEMU("Extracting QEMU"),
-        EXTRACTING_KERNEL("Extracting kernel"),
-        EXTRACTING_LIBS("Extracting libraries"),
         DECOMPRESSING_ROOTFS("Decompressing rootfs"),
         FINALIZING("Finalizing"),
         DONE("Done");
@@ -37,7 +35,7 @@ public final class QemuInstaller {
         Stage(String title) { this.title = title; }
     }
 
-    private QemuInstaller() {}
+    private UmlInstaller() {}
 
     private static String rootfsAssetName(Context c) {
         try {
@@ -62,18 +60,7 @@ public final class QemuInstaller {
     }
 
     public static boolean assetsPresent(Context c) {
-        try {
-            String[] files = c.getAssets().list(ASSET_DIR);
-            if (files == null) return false;
-            boolean k = false, ird = false;
-            for (String f : files) {
-                if (f.equals("Image")) k = true;
-                else if (f.equals("initrd.img")) ird = true;
-            }
-            return k && ird && rootfsAssetName(c) != null;
-        } catch (IOException e) {
-            return false;
-        }
+        return rootfsAssetName(c) != null;
     }
 
     public enum Outcome {
@@ -85,18 +72,14 @@ public final class QemuInstaller {
     }
 
     public static Outcome install(Context context, Progress p) {
-        return install(context, p, EngineType.active(new com.zalexdev.stryker.utils.Core(context)));
-    }
-
-    public static Outcome install(Context context, Progress p, EngineType target) {
         if (!assetsPresent(context)) {
-            log(p, 1, "No bundled artifacts — fetching the engine from the release");
-            return installFromNetwork(context, p, target);
+            log(p, 1, "UML kernel ships in the APK — fetching the Debian image");
+            return installFromNetwork(context, p);
         }
-        return installFromAssets(context, p, target);
+        return installFromAssets(context, p);
     }
 
-    private static Outcome installFromAssets(Context context, Progress p, EngineType target) {
+    private static Outcome installFromAssets(Context context, Progress p) {
         AssetManager am = context.getAssets();
         File base = RootlessPaths.base(context);
         try {
@@ -106,16 +89,12 @@ public final class QemuInstaller {
                 return Outcome.FAILED;
             }
 
-            stage(p, Stage.EXTRACTING_KERNEL);
-            copyAsset(am, ASSET_DIR + "/Image", RootlessPaths.kernel(context), p, "kernel");
-            copyAsset(am, ASSET_DIR + "/initrd.img", RootlessPaths.initrd(context), p, "initrd");
-
             stage(p, Stage.DECOMPRESSING_ROOTFS);
             if (RootlessPaths.rootfs(context).isFile()) {
                 log(p, 1, "Debian image already present — keeping it");
                 stage(p, Stage.FINALIZING);
                 ensureMinimumDisk(context, p);
-                return verify(context, p, target);
+                return verify(context, p);
             }
             String rootfsAsset = rootfsAssetName(context);
             if (rootfsAsset == null) {
@@ -132,7 +111,7 @@ public final class QemuInstaller {
 
             stage(p, Stage.FINALIZING);
             ensureMinimumDisk(context, p);
-            return verify(context, p, target);
+            return verify(context, p);
         } catch (Exception e) {
             StrykerLog.e(TAG, "install failed", e);
             log(p, 3, "Install error: " + e.getMessage());
@@ -140,8 +119,8 @@ public final class QemuInstaller {
         }
     }
 
-    private static Outcome verify(Context context, Progress p, EngineType target) {
-        GuestEngine engine = Engines.active(context, target);
+    private static Outcome verify(Context context, Progress p) {
+        GuestEngine engine = Engines.uml(context);
         if (engine.isInstalled()) {
             stage(p, Stage.DONE);
             log(p, 2, engine.displayName() + " installed");
@@ -152,7 +131,7 @@ public final class QemuInstaller {
         return Outcome.FAILED;
     }
 
-    private static Outcome installFromNetwork(Context context, Progress p, EngineType target) {
+    private static Outcome installFromNetwork(Context context, Progress p) {
         File base = RootlessPaths.base(context);
         try {
             stage(p, Stage.PREPARING);
@@ -160,18 +139,7 @@ public final class QemuInstaller {
                 log(p, 3, "Cannot create " + base.getAbsolutePath());
                 return Outcome.FAILED;
             }
-            QemuDownloader.Bundle b = QemuDownloader.resolve(context);
-
-            boolean needsQemu = target != EngineType.UML;
-
-            if (needsQemu) {
-                stage(p, Stage.EXTRACTING_KERNEL);
-                String err = fetch(b.kernel, RootlessPaths.kernel(context), "kernel", p);
-                if (err == null) err = fetch(b.initrd, RootlessPaths.initrd(context), "initrd", p);
-                if (err != null) return classify(context, err);
-            } else {
-                log(p, 1, "UML engine: the kernel ships in the app, only the disk image is needed");
-            }
+            RemoteManifest.Asset rootfsAsset = UmlDownloader.resolve(context);
 
             stage(p, Stage.DECOMPRESSING_ROOTFS);
             File rootfs = RootlessPaths.rootfs(context);
@@ -179,16 +147,16 @@ public final class QemuInstaller {
                 log(p, 1, "Debian image already present — keeping it");
                 stage(p, Stage.FINALIZING);
                 ensureMinimumDisk(context, p);
-                return verify(context, p, target);
+                return verify(context, p);
             }
-            boolean compressed = b.rootfs != null && b.rootfs.url != null
-                    && (b.rootfs.url.endsWith(".imgz") || b.rootfs.url.endsWith(".gz"));
+            boolean compressed = rootfsAsset != null && rootfsAsset.url != null
+                    && (rootfsAsset.url.endsWith(".imgz") || rootfsAsset.url.endsWith(".gz"));
             if (!compressed) {
-                String err = fetch(b.rootfs, rootfs, "rootfs.img", p);
+                String err = fetch(rootfsAsset, rootfs, "rootfs.img", p);
                 if (err != null) return classify(context, err);
             } else {
                 File archive = new File(base, "rootfs.download");
-                String err = fetch(b.rootfs, archive, "rootfs", p);
+                String err = fetch(rootfsAsset, archive, "rootfs", p);
                 if (err != null) return classify(context, err);
                 log(p, 1, "Decompressing rootfs (this can take a minute)");
                 if (!gunzipFile(archive, rootfs, p)) {
@@ -200,7 +168,7 @@ public final class QemuInstaller {
 
             stage(p, Stage.FINALIZING);
             ensureMinimumDisk(context, p);
-            return verify(context, p, target);
+            return verify(context, p);
         } catch (Exception e) {
             StrykerLog.e(TAG, "network install failed", e);
             log(p, 3, "Install error: " + e.getMessage());
@@ -306,8 +274,6 @@ public final class QemuInstaller {
                 log(p, 3, "Could not reserve " + (target / VmSpecs.GB) + " GB for the VM disk");
                 return;
             }
-            com.zalexdev.stryker.utils.Core core = new com.zalexdev.stryker.utils.Core(context);
-            core.putBoolean(VmSpecs.K_RESIZE_PENDING, true);
             log(p, 2, "VM disk starts at " + (target / VmSpecs.GB)
                     + " GB and grows into free storage automatically");
         } catch (Exception e) {

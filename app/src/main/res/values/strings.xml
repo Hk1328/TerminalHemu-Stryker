@@ -132,7 +132,7 @@
     <string name="installing">Installing...</string>
     <string name="loading">Loading...</string>
     <string name="next">Next</string>
-    <string name="pcheck_switch_rootless">Use rootless instead</string>
+    <string name="pcheck_switch_rootless">Switch to UML instead</string>
     <string name="pcheck_no_root">Root required</string>
     <string name="not">❌</string>
     <string name="done">Done</string>
@@ -1260,8 +1260,6 @@ manager</string>
     <string name="logs_save_failed">Couldn\'t export logs.</string>
 
     <string name="settings_section_engine">Engine</string>
-    <string name="settings_vm_title">Virtual machine</string>
-    <string name="settings_vm_subtitle">Disk, CPU, RAM and speed tuning</string>
 
     <string name="vm_title">Virtual machine</string>
     <string name="vm_subtitle">Give the VM more room and tune it for your phone.</string>
@@ -1313,7 +1311,6 @@ manager</string>
     <string name="vm_pauth_subtitle">Off makes PAC opcodes free — biggest TCG win</string>
     <string name="vm_pauth_dialog_title">Guest pointer authentication</string>
     <string name="vm_pauth_off">off — not advertised (fastest)</string>
-    <string name="vm_pauth_impdef">impdef — fast QEMU hash</string>
     <string name="vm_pauth_qarma">qarma — architectural, very slow</string>
     <string name="vm_iothread_title">Disk I/O thread</string>
     <string name="vm_iothread_subtitle">Keep virtio-blk off the main loop</string>
@@ -1369,7 +1366,6 @@ manager</string>
     <string name="vm_stats_range_span">last %1$s · 5s samples · keeps 24h</string>
     <string name="vm_stats_range_empty">no samples yet</string>
     <string name="vm_stats_peak">peak %1$d MB</string>
-    <string name="vm_aio_probing">Checking whether QEMU supports io_uring…</string>
     <string name="vm_aio_unsupported">io_uring is not supported here (%1$s) — staying on threads</string>
     <string name="vm_aio_supported">io_uring verified — apply and restart to use it</string>
     <string name="vm_aio_sub_verified">verified</string>

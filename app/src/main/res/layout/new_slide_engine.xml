@@ -72,32 +72,4 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/card_rootless"
-        style="@style/IntroChoiceRow">
-
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/check_rootless"
-            style="@style/IntroChoiceRadio" />
-
-        <LinearLayout style="@style/IntroStatusText">
-
-            <LinearLayout style="@style/IntroChoiceHeading">
-
-                <com.google.android.material.textview.MaterialTextView
-                    style="@style/IntroStatusName"
-                    android:text="@string/engine_vm_name" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/rec_rootless"
-                    style="@style/IntroChoiceBadge"
-                    android:text="@string/setup_recommended_badge" />
-            </LinearLayout>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/rootless_note"
-                style="@style/IntroStatusDetail"
-                android:text="@string/engine_vm_line" />
-        </LinearLayout>
-    </LinearLayout>
 </LinearLayout>
