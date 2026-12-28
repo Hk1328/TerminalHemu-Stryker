@@ -104,3 +104,24 @@ firmware-mediatek
 firmware-brcm80211
 
 wireless-regdb
+
+# Kali-style offensive toolkit (Debian-arm64 packages; no external Kali repo)
+sqlmap
+nikto
+dirb
+gobuster
+whatweb
+john
+hashcat
+ncrack
+smbclient
+dnsutils
+netcat-openbsd
+ettercap-text-only
+arp-scan
+tshark
+wireshark
+sslscan
+fping
+nbtscan
+ldap-utils
