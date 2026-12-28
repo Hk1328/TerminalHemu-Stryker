@@ -485,7 +485,6 @@ public class MainActivity extends AppCompatActivity {
     private void showEngineGate(com.zalexdev.stryker.engine.GuestEngine dead) {
         if (isFinishing() || isDestroyed()) return;
         com.zalexdev.stryker.engine.EngineType failed = dead.type();
-        com.zalexdev.stryker.engine.EngineType next =
         androidx.appcompat.app.AlertDialog.Builder b =
                 new androidx.appcompat.app.AlertDialog.Builder(this)
                         .setCancelable(false)
