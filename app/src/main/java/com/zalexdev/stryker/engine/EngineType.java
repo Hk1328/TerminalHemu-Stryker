@@ -7,6 +7,7 @@ import com.zalexdev.stryker.utils.Core;
 
 public enum EngineType {
     CHROOT,
+    /** Legacy preference value; migrated to UML. */
     ROOTLESS,
     UML;
 
@@ -21,18 +22,18 @@ public enum EngineType {
         EngineType override = core.engineOverride();
         if (override != null) return override;
         String v = core.getString(PREF_KEY);
-        if (v != null && v.equals(ROOTLESS.name())) return ROOTLESS;
+        if (v != null && v.equals(ROOTLESS.name())) return UML;
         if (v != null && v.equals(UML.name())) return UML;
         return CHROOT;
     }
 
     public static boolean isRootless(Core core) {
         EngineType t = active(core);
-        return t == ROOTLESS || t == UML;
+        return t == UML;
     }
 
     public static boolean isVm(Core core) {
-        return active(core) == ROOTLESS;
+        return false;
     }
 
     public static boolean isUml(Core core) {
@@ -48,16 +49,17 @@ public enum EngineType {
     public static EngineType configured(Core core) {
         if (core == null) return CHROOT;
         String v = core.getString(PREF_KEY);
-        if (v != null && v.equals(ROOTLESS.name())) return ROOTLESS;
+        if (v != null && v.equals(ROOTLESS.name())) return UML;
         if (v != null && v.equals(UML.name())) return UML;
         return CHROOT;
     }
 
     public static void persist(Core core, EngineType type) {
+        if (type == ROOTLESS) type = UML;
         core.putString(PREF_KEY, type.name());
         try {
             java.io.File flag = RootlessPaths.activeFlag(core.context);
-            if (type == ROOTLESS || type == UML) {
+            if (type == UML) {
                 java.io.File dir = flag.getParentFile();
                 if (dir != null && !dir.exists())
                     dir.mkdirs();
@@ -68,7 +70,7 @@ public enum EngineType {
         } catch (Exception ignored) {}
     }
 
-    public static boolean rootlessSupported(Context context) {
+    public static boolean umlSupported(Context context) {
         if (Build.SUPPORTED_ABIS == null) return false;
         for (String abi : Build.SUPPORTED_ABIS) {
             if ("arm64-v8a".equals(abi)) return true;

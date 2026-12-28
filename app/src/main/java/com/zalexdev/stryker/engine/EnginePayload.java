@@ -51,14 +51,6 @@ public final class EnginePayload {
         freed += delete(RootlessPaths.rootfs(app));
         freed += delete(RootlessPaths.rootfsGz(app));
         freed += delete(new File(base, "rootfs.download"));
-        freed += delete(RootlessPaths.kernel(app));
-        freed += delete(RootlessPaths.initrd(app));
-
-        delete(RootlessPaths.qmpSock(app));
-        delete(RootlessPaths.serialSock(app));
-        delete(RootlessPaths.serialLog(app));
-        delete(RootlessPaths.termSock(app));
-        delete(RootlessPaths.bootLog(app));
         delete(Engines.uml(app).console());
 
         forgetGuestIdentity(app);
@@ -68,7 +60,7 @@ public final class EnginePayload {
 
     private static void forgetGuestIdentity(Context app) {
         java.util.LinkedHashSet<File> shares = new java.util.LinkedHashSet<>();
-        File reachable = RootlessEngine.get(app).resolveShareDir();
+        File reachable = GuestShareDir.resolve(app);
         if (reachable != null) shares.add(reachable);
         shares.add(new File(Engines.uml(app).base(), "share"));
 

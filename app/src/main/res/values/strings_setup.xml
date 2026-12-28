@@ -11,15 +11,12 @@
 
     <string name="setup_verdict_root">Root engine</string>
     <string name="setup_verdict_uml">UML-ARM64</string>
-    <string name="setup_verdict_qemu">Virtual machine</string>
     <string name="setup_verdict_none">No supported engine</string>
 
     <string name="setup_recommended_badge">Recommended</string>
     <string name="engine_uml_blocked">Unavailable — the kernel will not run here</string>
 
     <string name="setup_install_trying">Starting %1$s…</string>
-    <string name="setup_install_fallback">%1$s did not work here. Trying %2$s.</string>
-    <string name="setup_install_fallback_title">Switching engine</string>
     <string name="setup_install_all_failed_title">No engine booted</string>
     <string name="setup_install_all_failed_body">Stryker needs one to run commands. Continue anyway, or check the log.</string>
     <string name="setup_install_manual">Continue anyway</string>

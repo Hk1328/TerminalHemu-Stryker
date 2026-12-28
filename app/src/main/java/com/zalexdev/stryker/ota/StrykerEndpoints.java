@@ -10,13 +10,9 @@ public final class StrykerEndpoints {
     public static final String FALLBACK_CHROOT_64 =
             "https://github.com/zalexdev/strykerapp/releases/download/chroot-main/chroot64-debian.tar.gz";
 
-    private static final String ROOTLESS_BASE =
+    private static final String UML_BASE =
             "https://github.com/zalexdev/strykerapp/releases/download/rootless-main/";
-    public static final String FALLBACK_ROOTLESS_QEMU     = ROOTLESS_BASE + "qemu-system-aarch64";
-    public static final String FALLBACK_ROOTLESS_KERNEL   = ROOTLESS_BASE + "Image";
-    public static final String FALLBACK_ROOTLESS_LIBSLIRP = ROOTLESS_BASE + "libslirp.so";
-    public static final String FALLBACK_ROOTLESS_INITRD   = ROOTLESS_BASE + "initrd.img";
-    public static final String FALLBACK_ROOTLESS_ROOTFS   = ROOTLESS_BASE + "rootfs.imgz";
+    public static final String FALLBACK_UML_ROOTFS = UML_BASE + "rootfs.imgz";
 
     public static final String PREFS = "stryker_ota";
 

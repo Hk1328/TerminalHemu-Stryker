@@ -52,6 +52,9 @@ projects linked above and on request.
 
 ## Distributed by this project (GitHub releases and/or APK assets)
 
+Earlier releases included the QEMU VM binaries below; the UML-only APK no longer bundles
+QEMU, libslirp, a QEMU kernel, or initrd.
+
 | Artifact | Origin | License | Notes |
 |---|---|---|---|
 | `qemu-system-aarch64` | [QEMU](https://www.qemu.org) — custom build (`--enable-libusb`, virtfs) | **GPL-2.0-only** | Not stock Debian QEMU. Corresponding source and build configuration on request. |

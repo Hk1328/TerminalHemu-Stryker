@@ -132,7 +132,7 @@
     <string name="installing">安装中...</string>
     <string name="loading">加载中...</string>
     <string name="next">下一步</string>
-    <string name="pcheck_switch_rootless">改用免 Root 引擎</string>
+    <string name="pcheck_switch_rootless">改用 UML</string>
     <string name="pcheck_no_root">需要 Root 权限</string>
     <string name="not">❌</string>
     <string name="done">完成</string>
@@ -1144,8 +1144,6 @@
     <string name="logs_saved">已保存到 %1$s</string>
     <string name="logs_save_failed">无法导出日志。</string>
     <string name="settings_section_engine">引擎</string>
-    <string name="settings_vm_title">虚拟机</string>
-    <string name="settings_vm_subtitle">磁盘、CPU、RAM 和速度调整</string>
     <string name="vm_title">虚拟机</string>
     <string name="vm_subtitle">为虚拟机提供更多空间并针对您的手机进行调优。</string>
     <string name="vm_device_title">此设备</string>
@@ -1190,7 +1188,6 @@
     <string name="vm_pauth_subtitle">关闭可使 PAC 操作码空闲 — TCG 最大的性能提升</string>
     <string name="vm_pauth_dialog_title">客户机指针身份验证</string>
     <string name="vm_pauth_off">off — 不通告 (最快)</string>
-    <string name="vm_pauth_impdef">impdef — 快速的 QEMU 哈希</string>
     <string name="vm_pauth_qarma">qarma — 架构上正确，非常慢</string>
     <string name="vm_iothread_title">磁盘 I/O 线程</string>
     <string name="vm_iothread_subtitle">使 virtio-blk 脱离主循环</string>
@@ -1234,7 +1231,6 @@
     <string name="vm_stats_range_span">过去 %1$s · 5s 采样 · 保留 24h</string>
     <string name="vm_stats_range_empty">暂无采样</string>
     <string name="vm_stats_peak">峰值 %1$d MB</string>
-    <string name="vm_aio_probing">正在检查 QEMU 是否支持 io_uring…</string>
     <string name="vm_aio_unsupported">此处不支持 io_uring (%1$s) — 保持使用线程</string>
     <string name="vm_aio_supported">io_uring 已验证 — 应用并重启即可使用</string>
     <string name="vm_aio_sub_verified">已验证</string>

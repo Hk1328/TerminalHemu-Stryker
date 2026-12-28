@@ -8,7 +8,7 @@ import com.zalexdev.stryker.engine.EngineType;
 import com.zalexdev.stryker.engine.Engines;
 import com.zalexdev.stryker.engine.GuestEngine;
 import com.zalexdev.stryker.engine.GuestUsb;
-import com.zalexdev.stryker.engine.RootlessService;
+import com.zalexdev.stryker.engine.UmlService;
 import com.zalexdev.stryker.engine.WifiEngine;
 import com.zalexdev.stryker.utils.Core;
 
@@ -172,7 +172,7 @@ public final class UsbFlow {
         chain.running(iVm);
         if (!engine.isRunning() || !engine.isReady()) {
             progress(R.string.usb_step_starting_guest);
-            RootlessService.start(app);
+            UmlService.start(app);
             if (!awaitGuest(engine)) {
                 chain.set(iVm, UsbChain.State.FAIL);
                 fail(R.string.usb_note_guestdown_title,

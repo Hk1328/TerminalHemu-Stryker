@@ -56,8 +56,8 @@ public final class Diagnostics {
         b.append('\n');
 
         b.append("native dir     ").append(nativeDir(app)).append('\n');
-        for (String name : new String[]{"libqemu.so", "libslirp.so", "libuml.so", "libstub.so",
-                "libumnet.so", "libpasst.so", "libumusb.so", "libbash.so"}) {
+        for (String name : new String[]{"libuml.so", "libstub.so", "libumnet.so",
+                "libpasst.so", "libumusb.so", "libbash.so"}) {
             File f = new File(nativeDir(app), name);
             b.append("  ").append(pad(name, 14));
             if (f.exists()) {
@@ -79,7 +79,6 @@ public final class Diagnostics {
                 write(zip, "device.txt", deviceReport(app).getBytes(StandardCharsets.UTF_8));
 
                 copy(zip, "uml-console.log", Engines.uml(app).console());
-                copy(zip, "qemu-serial.log", RootlessPaths.serialLog(app));
 
                 File log = new File(app.getCacheDir(), out.getName() + ".log");
                 LogStore store = LogStore.from(app);

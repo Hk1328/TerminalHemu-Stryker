@@ -34,8 +34,7 @@ import com.zalexdev.stryker.engine.DeviceCapabilities;
 import com.zalexdev.stryker.engine.EngineType;
 import com.zalexdev.stryker.engine.Engines;
 import com.zalexdev.stryker.engine.GuestEngine;
-import com.zalexdev.stryker.engine.QemuInstaller;
-import com.zalexdev.stryker.engine.RootlessEngine;
+import com.zalexdev.stryker.engine.UmlInstaller;
 import com.zalexdev.stryker.engine.VmSpecs;
 import com.zalexdev.stryker.utils.Core;
 
@@ -44,7 +43,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class SlideQemuInstall extends Fragment implements IntroPage {
+public class SlideUmlInstall extends Fragment implements IntroPage {
 
     private Activity activity;
     private Context context;
@@ -75,7 +74,7 @@ public class SlideQemuInstall extends Fragment implements IntroPage {
     @Nullable
     @Override
     public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.new_slide_qemu, container, false);
+        View view = inflater.inflate(R.layout.new_slide_uml, container, false);
         activity = getActivity();
         context = getContext();
         core = new Core(context);
@@ -168,7 +167,6 @@ public class SlideQemuInstall extends Fragment implements IntroPage {
                 + " · an engine counts as working only once the guest answers over SSH");
         for (int i = 0; i < plan.size(); i++) {
             EngineType candidate = plan.get(i);
-            if (i > 0) announceFallback(plan.get(i - 1), candidate);
             Attempt result = attempt(candidate);
             if (result == Attempt.BOOTED) {
                 succeed(candidate);
@@ -204,46 +202,9 @@ public class SlideQemuInstall extends Fragment implements IntroPage {
         return sb.toString();
     }
 
-    private EngineType leadEngine(EngineType recorded) {
-        if (!replacePayload || recorded != EngineType.ROOTLESS) return recorded;
-        if (!EngineType.rootlessSupported(context)) return recorded;
-
-        String umlName = Engines.active(context, EngineType.UML).displayName();
-        setStatus(StatusKind.RUNNING, context.getString(R.string.setup_caps_title),
-                context.getString(R.string.setup_caps_running, umlName));
-        log(LogLevel.STEP, "This install picked the virtual machine before " + umlName
-                + " existed — testing it first");
-
-        com.zalexdev.stryker.engine.UmlProbe.Result probe =
-                com.zalexdev.stryker.engine.UmlProbe.run(context);
-        DeviceCapabilities.rememberUmlNotes(core, probe);
-        if (probe.ruledOut()) {
-            log(LogLevel.INFO, umlName + " will not run here: " + probe.detail
-                    + " — staying on the virtual machine");
-            return recorded;
-        }
-        log(LogLevel.SUCCESS, umlName + ": " + probe.detail
-                + " — it boots faster, and the virtual machine stays as the fallback");
-        return EngineType.UML;
-    }
-
     private List<EngineType> installPlan() {
-        EngineType chosen = leadEngine(EngineType.active(core));
-        List<EngineType> detected = DeviceCapabilities.plan(core);
-        List<EngineType> plan = new ArrayList<>();
-
-        if (chosen != EngineType.CHROOT) plan.add(chosen);
-        for (EngineType t : detected) {
-            if (t != EngineType.CHROOT && !plan.contains(t)) plan.add(t);
-        }
-
-        if (detected.isEmpty()) {
-            if (plan.isEmpty()) plan.add(EngineType.UML);
-            EngineType other =
-                    plan.get(0) == EngineType.UML ? EngineType.ROOTLESS : EngineType.UML;
-            if (!plan.contains(other)) plan.add(other);
-        }
-        return plan;
+        if (!EngineType.umlSupported(context)) return new ArrayList<>();
+        return java.util.Collections.singletonList(EngineType.UML);
     }
 
     private enum Attempt { BOOTED, FAILED, OFFLINE }
@@ -259,25 +220,23 @@ public class SlideQemuInstall extends Fragment implements IntroPage {
         });
         setStatus(StatusKind.RUNNING, engine.displayName(), "Installing…");
         log(LogLevel.STEP, "Installing " + engine.displayName());
-        log(LogLevel.INFO, QemuInstaller.assetsPresent(context)
+        log(LogLevel.INFO, UmlInstaller.assetsPresent(context)
                 ? "Artifacts bundled in the APK — installing offline"
-                : "Artifacts not bundled — downloading (~500 MB)");
+                : "UML kernel ships in the APK; downloading the Debian image");
 
-        QemuInstaller.Outcome installed = QemuInstaller.install(context, installProgress(), candidate);
-        if (installed == QemuInstaller.Outcome.OFFLINE) {
+        UmlInstaller.Outcome installed = UmlInstaller.install(context, installProgress());
+        if (installed == UmlInstaller.Outcome.OFFLINE) {
             log(LogLevel.ERROR, engine.displayName() + ": nothing downloaded — the phone is offline");
             return Attempt.OFFLINE;
         }
-        if (installed != QemuInstaller.Outcome.OK) {
+        if (installed != UmlInstaller.Outcome.OK) {
             log(LogLevel.ERROR, engine.displayName() + ": install failed — see log");
             return Attempt.FAILED;
         }
-        prefetchFallback(candidate);
-
         seedDefaults();
-        log(LogLevel.SUCCESS, "Defaults written (wlan0, "
-                + core.getInt("rootless_cpus", VmSpecs.DEFAULT_CPUS) + " vCPU, "
-                + core.getInt("rootless_ram", VmSpecs.DEFAULT_RAM_MB) + " MB)");
+        log(LogLevel.SUCCESS, "UML defaults written (wlan0, "
+                + core.getInt("rootless_cpus", VmSpecs.DEFAULT_CPUS) + " CPUs, "
+                + com.zalexdev.stryker.engine.UmlEngine.MEMORY_MB + " MB RAM)");
 
         runOnUi(() -> downloadText.setText(""));
         setStatus(StatusKind.RUNNING, engine.displayName(), "Booting — the first boot is slow");
@@ -294,20 +253,9 @@ public class SlideQemuInstall extends Fragment implements IntroPage {
         for (String note : notes) log(LogLevel.INFO, "  " + note);
     }
 
-    private void prefetchFallback(EngineType candidate) {
-        if (candidate != EngineType.UML || !EngineType.rootlessSupported(context)) return;
-        if (Engines.active(context, EngineType.ROOTLESS).isInstalled()) return;
-
-        log(LogLevel.STEP, "Fetching the virtual machine as a fallback");
-        boolean ok = QemuInstaller.install(context, installProgress(), EngineType.ROOTLESS).ok();
-        log(ok ? LogLevel.SUCCESS : LogLevel.WARN, ok
-                ? "Fallback engine ready if this one will not boot"
-                : "Fallback engine could not be fetched — it will be downloaded only if needed");
-    }
-
-    private QemuInstaller.Progress installProgress() {
-        return new QemuInstaller.Progress() {
-            @Override public void onStage(QemuInstaller.Stage stage) {
+    private UmlInstaller.Progress installProgress() {
+        return new UmlInstaller.Progress() {
+            @Override public void onStage(UmlInstaller.Stage stage) {
                 runOnUi(() -> statusSubtitle.setText(stage.title));
             }
             @Override public void onBytes(String label, long done) {
@@ -423,19 +371,11 @@ public class SlideQemuInstall extends Fragment implements IntroPage {
         };
     }
 
-    private void announceFallback(EngineType failed, EngineType next) {
-        String from = Engines.active(context, failed).displayName();
-        String to = Engines.active(context, next).displayName();
-        log(LogLevel.WARN, context.getString(R.string.setup_install_fallback, from, to));
-        setStatus(StatusKind.RUNNING, context.getString(R.string.setup_install_fallback_title),
-                context.getString(R.string.setup_install_fallback, from, to));
-    }
-
     private void succeed(EngineType engineType) {
         GuestEngine engine = Engines.active(context, engineType);
         log(LogLevel.SUCCESS, engine.displayName() + " ready");
         log(LogLevel.STEP, "Deploying built-in scripts (CORE, exploits)");
-        boolean coreOk = RootlessEngine.get(context).ensureGuestCore();
+        boolean coreOk = com.zalexdev.stryker.engine.GuestCore.ensure(core);
         log(coreOk ? LogLevel.SUCCESS : LogLevel.WARN,
                 coreOk ? "Scripts deployed to the guest" : "Scripts deploy deferred to first use");
 
@@ -486,8 +426,6 @@ public class SlideQemuInstall extends Fragment implements IntroPage {
         if (core.getString("wlan_scan").isEmpty())   core.putString("wlan_scan", "wlan0");
         if (core.getString("wlan_deauth").isEmpty()) core.putString("wlan_deauth", "wlan0");
         if (core.getString("wlan_wps").isEmpty())    core.putString("wlan_wps", "wlan0");
-        if (core.getInt("rootless_ram", 0) <= 0)
-            core.putInt("rootless_ram", VmSpecs.recommendedRamMb(context));
         if (core.getInt("rootless_cpus", 0) <= 0)
             core.putInt("rootless_cpus", VmSpecs.recommendedCpus());
     }

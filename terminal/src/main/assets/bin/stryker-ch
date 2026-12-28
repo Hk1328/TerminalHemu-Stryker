@@ -20,7 +20,7 @@ export PATH=$STRYKER_FILES/usr/bin:$STRYKER_FILES/usr/sbin:/sbin:/system/bin:/sy
 
 clear
 
-# Rootless (QEMU) engine: no root, no chroot. Attach to the guest shell over the SLIRP-forwarded
+# UML engine: no root, no chroot. Attach to the guest shell over the forwarded
 # loopback ports.
 #
 # Channel preference, best first:
@@ -32,7 +32,7 @@ clear
 # the local PTY here and push the geometry across.
 if [ -e "$ROOTLESS_FLAG" ]; then
     BB=$STRYKER_FILES/busybox
-    echo "[*] Connecting to Stryker rootless VM..."
+    echo "[*] Connecting to the Stryker UML guest..."
     probe() { "$BB" nc -w 1 127.0.0.1 "$1" </dev/null >/dev/null 2>&1; }
     port=""
     i=0
@@ -44,8 +44,8 @@ if [ -e "$ROOTLESS_FLAG" ]; then
     done
     if [ -z "$port" ]; then
         echo ""
-        echo "[-] VM shell not reachable on 127.0.0.1:1050, :1051 or :1052."
-        echo "    Start the VM (Dashboard -> Rootless VM -> Start) and ensure the guest"
+        echo "[-] UML shell not reachable on 127.0.0.1:1050, :1051 or :1052."
+        echo "    Start the UML guest from the dashboard and ensure the guest"
         echo "    runs stryker-agentd. Dropping to a local shell."
         echo ""
         exec "$BB" sh
@@ -77,7 +77,7 @@ if [ -e "$ROOTLESS_FLAG" ]; then
     term=${TERM:-xterm-256color}
 
     if [ "$port" = "1052" ]; then
-        echo "[*] Connected to the VM shell (${cols}x${rows}, resizable)."
+        echo "[*] Connected to the UML shell (${cols}x${rows}, resizable)."
         tmp=$("$BB" mktemp -d 2>/dev/null) || tmp=/data/data/com.zalexdev.stryker/files/.ptysess.$$
         "$BB" mkdir -p "$tmp" 2>/dev/null
         fifo=$tmp/in

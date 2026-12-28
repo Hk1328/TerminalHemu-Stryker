@@ -14,6 +14,7 @@ public final class UmlEngine implements GuestEngine {
     private static final String TAG = "UmlEngine";
 
     public static final int SSH_PORT = RootlessPaths.HOST_SSH_PORT;
+    public static final int MEMORY_MB = 1024;
 
     private final Context app;
     private volatile Process process;
@@ -140,7 +141,7 @@ public final class UmlEngine implements GuestEngine {
         return "the kernel backs guest memory with a file in " + dir + ", which is on "
                 + (type == null ? "a filesystem" : type) + " rather than tmpfs, and only tmpfs "
                 + "supports MADV_REMOVE. This device gives apps no writable tmpfs, so UML cannot "
-                + "run here; the QEMU engine does not need it.";
+                + "run here.";
     }
 
     public File rootfs() { return RootlessPaths.rootfs(app); }
@@ -223,7 +224,7 @@ public final class UmlEngine implements GuestEngine {
 
     @Override
     public File shareDir() {
-        File preferred = RootlessEngine.get(app).resolveShareDir();
+        File preferred = GuestShareDir.resolve(app);
         if (preferred != null) return preferred;
         File fallback = new File(base(), "share");
         fallback.mkdirs();
@@ -512,11 +513,9 @@ public final class UmlEngine implements GuestEngine {
             }
             File share = shareDir();
             com.zalexdev.stryker.utils.Core prefs = new com.zalexdev.stryker.utils.Core(app);
-            int ramMb = prefs.getInt(VmSpecs.K_RAM, 0);
             int cpus = prefs.getInt(VmSpecs.K_CPUS, 0);
-            if (ramMb <= 0) ramMb = 2048;
 
-            start(share, ramMb, cpus, true);
+            start(share, cpus, true);
             if (listener != null) listener.onBootLine("UML kernel started");
 
             SshBootWatch watch = new SshBootWatch(hostSshPort, BOOT_TIMEOUT_MS, BOOT_HARD_LIMIT_MS);
@@ -617,7 +616,7 @@ public final class UmlEngine implements GuestEngine {
         return sb.toString();
     }
 
-    public synchronized void start(File shareDir, int memoryMb, int cpus, boolean seccomp)
+    public synchronized void start(File shareDir, int cpus, boolean seccomp)
             throws IOException {
         if (isRunning()) return;
 
@@ -655,7 +654,7 @@ public final class UmlEngine implements GuestEngine {
             throw new IOException(execProblem);
         }
 
-        List<String> cmd = buildCommand(shareDir, memoryMb, cpus, seccomp);
+        List<String> cmd = buildCommand(shareDir, cpus, seccomp);
         StrykerLog.i(TAG, "starting: " + String.join(" ", cmd));
         GuestExec.logToStore("UML engine starting, share " + shareDir.getAbsolutePath());
 
@@ -677,7 +676,7 @@ public final class UmlEngine implements GuestEngine {
         startConsolePump(p);
     }
 
-    private List<String> buildCommand(File share, int memoryMb, int cpus, boolean seccomp) {
+    private List<String> buildCommand(File share, int cpus, boolean seccomp) {
         List<String> cmd = new ArrayList<>();
 
         cmd.add(umnet().getAbsolutePath());
@@ -688,7 +687,7 @@ public final class UmlEngine implements GuestEngine {
         cmd.add("--");
 
         cmd.add(kernel().getAbsolutePath());
-        cmd.add("mem=1024M");
+        cmd.add("mem=" + MEMORY_MB + "M");
         cmd.add("panic=-1");
         cmd.add("con=null");
         cmd.add("con0=fd:0,fd:1");

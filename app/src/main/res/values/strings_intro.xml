@@ -67,8 +67,6 @@ this device</string>
     <string name="engine_chroot_line">Fastest. Uses the device kernel and Wi-Fi directly.</string>
     <string name="engine_uml_name">UML-ARM64 (Experimental)</string>
     <string name="engine_uml_line">A Linux kernel as an ordinary process. No root.</string>
-    <string name="engine_vm_name">Virtual machine</string>
-    <string name="engine_vm_line">A full Linux VM under QEMU. No root.</string>
     <string name="engine_needs_arm64">Needs arm64</string>
 
     <string name="intro_eyebrow_autosetup">Autosetup</string>
@@ -95,7 +93,6 @@ this device</string>
     <string name="caps_check_storage">storage</string>
     <string name="caps_check_network">the network</string>
     <string name="caps_check_uml">UML-ARM64</string>
-    <string name="caps_check_vm">the virtual machine</string>
 
     <string name="pcheck_run">Run check</string>
     <string name="pcheck_running">Checking…</string>

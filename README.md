@@ -2,7 +2,7 @@
 
 > A free and open-source mobile pentest suite for Android. Authorized testing only.
 
-StrykerOSS bundles a curated set of network, wireless and web security tools into a single rooted-Android application, exposing them through a unified, modern UI. It runs a Debian trixie (arm64) `chroot` under `/data/local/stryker/release` so heavyweight tools (Nmap, Metasploit, Nuclei, Hydra, SearchSploit, etc.) execute natively on the device — the same rootfs the rootless QEMU VM boots when root is unavailable. A built-in terminal (drawer → **Terminal**, or the **Stryker Terminal** launcher icon) drops straight into that chroot — no external shell app required.
+StrykerOSS bundles a curated set of network, wireless and web security tools into a single Android application, exposing them through a unified, modern UI. With root, it runs a Debian trixie (arm64) `chroot` under `/data/local/stryker/release`; without root, it can run the same Debian rootfs under User Mode Linux. A built-in terminal (drawer → **Terminal**, or the **Stryker Terminal** launcher icon) drops straight into the selected Linux environment — no external shell app required.
 
 - **Package**: `com.zalexdev.stryker`
 - **Version**: 6.0

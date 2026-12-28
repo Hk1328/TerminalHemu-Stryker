@@ -5,6 +5,7 @@ import android.content.Context;
 import com.zalexdev.stryker.utils.Core;
 
 import java.io.File;
+import java.util.ArrayList;
 import com.stryker.terminal.bridge.StrykerLog;
 
 public final class GuestCore {
@@ -22,14 +23,56 @@ public final class GuestCore {
 
     public static boolean ensure(Core core) {
         if (core == null) return false;
-        if (core.isRootless()) return core.rootless().ensureGuestCore();
+        if (core.isRootless()) return ensureGuest(core);
         return ensureChroot(core);
     }
 
     public static boolean deploy(Core core) {
         if (core == null) return false;
-        if (core.isRootless()) return core.rootless().deployGuestCore();
+        if (core.isRootless()) return deployGuest(core);
         return deployChroot(core);
+    }
+
+    private static boolean ensureGuest(Core core) {
+        GuestEngine engine = core.guest();
+        if (!engine.isReady() && !engine.startBlocking(null)) return false;
+        for (String line : GuestExec.run("[ -f " + MARKER + " ] && cat " + VERSION_FILE
+                + " 2>/dev/null || echo __NO__")) {
+            if (line != null && VERSION.equals(line.trim())) return true;
+        }
+        return deployGuest(core);
+    }
+
+    private static boolean deployGuest(Core core) {
+        try {
+            GuestEngine engine = core.guest();
+            if (!engine.isReady() && !engine.startBlocking(null)) return false;
+            File share = engine.shareDir();
+            if (share == null) return false;
+            File staged = new File(share, ".stryker-guest-core.tar");
+            GuestCorePackage.extractTo(core.context, staged);
+            String path = engine.guestSharePath() + "/.stryker-guest-core.tar";
+            ArrayList<String> result = GuestExec.run("tar xf " + path + " -C / 2>&1; "
+                    + "chmod 0755 /usr/local/sbin/stryker-ptyd "
+                    + "/usr/local/sbin/stryker-agentd 2>/dev/null; "
+                    + "if [ -s /usr/local/sbin/stryker-agentd ] && [ -x "
+                    + "/usr/local/sbin/stryker-agentd ] && [ -f " + MARKER
+                    + " ]; then echo __DEPLOYED__; else echo __FAIL__; fi");
+            staged.delete();
+            boolean deployed = false;
+            for (String line : result) {
+                if (line != null && line.trim().equals("__DEPLOYED__")) deployed = true;
+            }
+            if (deployed) {
+                GuestExec.run("(systemctl restart stryker-agent.service >/dev/null 2>&1 "
+                        + "|| (pkill -f stryker-agentd >/dev/null 2>&1; "
+                        + "setsid /usr/local/sbin/stryker-agentd >/dev/null 2>&1 &)) &");
+            }
+            return deployed;
+        } catch (Exception e) {
+            StrykerLog.w(TAG, "guest core deployment failed: " + e.getMessage());
+            return false;
+        }
     }
 
     private static boolean ensureChroot(Core core) {

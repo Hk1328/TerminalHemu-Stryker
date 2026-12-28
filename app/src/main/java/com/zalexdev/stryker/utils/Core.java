@@ -59,7 +59,6 @@ import com.zalexdev.stryker.custom.Site;
 import com.zalexdev.stryker.engine.Apt;
 import com.zalexdev.stryker.engine.EngineType;
 import com.zalexdev.stryker.engine.GuestCore;
-import com.zalexdev.stryker.engine.RootlessEngine;
 import com.zalexdev.stryker.logger.LogTool;
 import com.zalexdev.stryker.logger.Logger;
 
@@ -1132,10 +1131,6 @@ public class Core {
     }
     public boolean isRootless() {
         return EngineType.isRootless(this);
-    }
-
-    public RootlessEngine rootless() {
-        return RootlessEngine.get(context);
     }
 
     public com.zalexdev.stryker.engine.GuestEngine guest() {

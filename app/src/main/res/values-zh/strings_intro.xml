@@ -67,8 +67,6 @@
     <string name="engine_chroot_line">最快。直接使用设备内核和 Wi-Fi。</string>
     <string name="engine_uml_name">UML-ARM64（实验性）</string>
     <string name="engine_uml_line">以普通进程运行的 Linux 内核。无需 root。</string>
-    <string name="engine_vm_name">虚拟机</string>
-    <string name="engine_vm_line">基于 QEMU 的完整 Linux 虚拟机。无需 root。</string>
     <string name="engine_needs_arm64">需要 arm64</string>
 
     <string name="intro_eyebrow_autosetup">自动配置</string>
@@ -95,7 +93,6 @@
     <string name="caps_check_storage">存储</string>
     <string name="caps_check_network">网络</string>
     <string name="caps_check_uml">UML-ARM64</string>
-    <string name="caps_check_vm">虚拟机</string>
 
     <string name="pcheck_run">运行检查</string>
     <string name="pcheck_running">正在检查…</string>

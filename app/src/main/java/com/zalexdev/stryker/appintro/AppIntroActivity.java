@@ -31,7 +31,7 @@ import com.zalexdev.stryker.appintro.slides.Slide6Final;
 import com.zalexdev.stryker.appintro.slides.SlideCapabilities;
 import com.zalexdev.stryker.appintro.slides.SlideEngineSelect;
 import com.zalexdev.stryker.appintro.slides.SlidePCheck;
-import com.zalexdev.stryker.appintro.slides.SlideQemuInstall;
+import com.zalexdev.stryker.appintro.slides.SlideUmlInstall;
 import com.zalexdev.stryker.appintro.slides.SlideWelcome;
 import com.zalexdev.stryker.engine.EngineType;
 
@@ -49,7 +49,7 @@ public class AppIntroActivity extends FragmentActivity {
 
     public static final String EXTRA_REPLACE_PAYLOAD = "replace_payload";
 
-    public enum Page { WELCOME, CONSENT, CAPS, ENGINE, PERMS, PCHECK, INSTALL_CHROOT, INSTALL_QEMU, FINAL }
+    public enum Page { WELCOME, CONSENT, CAPS, ENGINE, PERMS, PCHECK, INSTALL_CHROOT, INSTALL_UML, FINAL }
 
     public static Intent updateIntent(Context context, EngineType engine) {
         Intent intent = new Intent(context, AppIntroActivity.class);
@@ -255,7 +255,7 @@ public class AppIntroActivity extends FragmentActivity {
 
         EngineType.persist(new com.zalexdev.stryker.utils.Core(this), target);
         pages.clear();
-        pages.add(Page.INSTALL_QEMU);
+        pages.add(Page.INSTALL_UML);
         pages.add(Page.FINAL);
     }
 
@@ -271,7 +271,7 @@ public class AppIntroActivity extends FragmentActivity {
             pages.add(Page.PCHECK);
             pages.add(Page.INSTALL_CHROOT);
         } else {
-            pages.add(Page.INSTALL_QEMU);
+            pages.add(Page.INSTALL_UML);
         }
         pages.add(Page.FINAL);
     }
@@ -295,8 +295,8 @@ public class AppIntroActivity extends FragmentActivity {
 
         while (pages.size() > decidedAt + 1) pages.remove(pages.size() - 1);
         if (!permsDone) pages.add(Page.PERMS);
-        if (type == EngineType.ROOTLESS || type == EngineType.UML) {
-            pages.add(Page.INSTALL_QEMU);
+        if (type == EngineType.UML) {
+            pages.add(Page.INSTALL_UML);
         } else {
             if (!pcheckDone) pages.add(Page.PCHECK);
             pages.add(Page.INSTALL_CHROOT);
@@ -398,7 +398,7 @@ public class AppIntroActivity extends FragmentActivity {
                 case PERMS: return new Slide2();
                 case PCHECK: return new SlidePCheck();
                 case INSTALL_CHROOT: return new Slide3();
-                case INSTALL_QEMU: return new SlideQemuInstall();
+                case INSTALL_UML: return new SlideUmlInstall();
                 case FINAL:
                 default: return new Slide6Final();
             }

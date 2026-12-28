@@ -277,7 +277,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_marginBottom="6dp"
-            android:text="Need the phone's own radio/USB gadget — unavailable on the rootless VM"
+            android:text="Need the phone's own radio/USB gadget — unavailable in the UML guest"
             android:textColor="@color/grey"
             android:textSize="10sp"
             android:visibility="gone" />
