@@ -1050,6 +1050,15 @@ manager</string>
     <string name="feat_hid_title">HID Attacks</string>
     <string name="feat_hid_desc">Turn the device into a keyboard and fire Ducky payloads with localized keymaps.</string>
     <string name="about_section_links">Official links</string>
+    <string name="version_title">Version</string>
+    <string name="version_number_title">Version No.</string>
+    <string name="baseband_version_title">Baseband version</string>
+    <string name="kernel_version_title">Kernel version</string>
+    <string name="sota_version_title">SOTA version</string>
+    <string name="hardware_version_title">Hardware version</string>
+    <string name="android_version_title">Android version</string>
+    <string name="security_update_title">Android security update</string>
+    <string name="version_unknown">Unknown</string>
     <string name="about_section_legal">Legal</string>
     <string name="about_link_site_label">Project site</string>
     <string name="about_link_site_url" translatable="false">stryker.zalexdev.com</string>

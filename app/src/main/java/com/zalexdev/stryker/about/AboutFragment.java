@@ -53,6 +53,15 @@ public class AboutFragment extends Fragment {
         if (version != null) {
             version.setText("v" + BuildConfig.VERSION_NAME);
         }
+        TextView cardVersion = view.findViewById(R.id.about_app_version);
+        if (cardVersion != null) {
+            cardVersion.setText("v" + BuildConfig.VERSION_NAME);
+        }
+
+        View versionCard = view.findViewById(R.id.about_version_card);
+        if (versionCard != null) {
+            versionCard.setOnClickListener(v -> openVersionScreen());
+        }
 
         view.findViewById(R.id.about_link_site).setOnClickListener(
                 v -> openUrl(com.zalexdev.stryker.utils.Links.SITE));
@@ -184,6 +193,18 @@ public class AboutFragment extends Fragment {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
+    }
+
+    private void openVersionScreen() {
+        getParentFragmentManager().beginTransaction()
+                .setCustomAnimations(
+                        R.anim.settings_open_enter,
+                        R.anim.settings_open_exit,
+                        R.anim.settings_close_enter,
+                        R.anim.settings_close_exit)
+                .replace(R.id.flContent, new VersionFragment())
+                .addToBackStack("about_version")
+                .commit();
     }
 
     @Override
